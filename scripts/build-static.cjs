@@ -30,4 +30,6 @@ for(const relative of files){
 }
 const pages = [...files].filter(file => file.endsWith('.html'));
 require('./localize-static.cjs').generateEnglish(root, output, pages);
+// Browser extension pages are written in English only, so they are copied as they are.
+fs.cpSync(path.join(root,'extensions'),path.join(output,'en/extensions'),{recursive:true});
 console.log(`Static site built: ${files.size} files plus ${pages.length} English pages. Server code and secrets are excluded.`);
