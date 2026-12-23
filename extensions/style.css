@@ -1,4 +1,5 @@
 /* Additions for the extension pages; everything else comes from the shared site theme. */
+.menu a[aria-current=page]{color:var(--accent);font-weight:600}
 .ext-page .ext-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ext-page .detail-card{display:flex;flex-direction:column;align-items:flex-start}
 .ext-page .detail-card img{width:56px;height:56px;margin-bottom:22px}

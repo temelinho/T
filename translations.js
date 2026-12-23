@@ -918,6 +918,7 @@ window.siteTranslations = {
   "Bütçe, doğru araç seçimi ve sipariş takibi için işletmenize uyarlayabileceğiniz karar notları.": "Decision notes you can adapt to your business for budgeting, choosing tools and tracking orders.",
   "Yazılım Rehberleri": "Software Guides",
   "Tarayıcı Eklentileri": "Browser Extensions",
+  "Eklentiler": "Extensions",
   "İşletmenize özel ilk sürümü somutlaştıralım.": "Make your first version concrete.",
   "Bir örnek işlem seçelim": "Choose one example workflow",
   "Örneğin bir talebin kayda alınması, ekip tarafından onaylanması ve durumunun izlenmesi. Bu örnek senaryoda kimin hangi adımı yapacağı belirlenir.": "For example, record a request, have the team approve it and track its status. This illustrative scenario defines who performs each action.",
