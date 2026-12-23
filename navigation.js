@@ -6,7 +6,7 @@
   function setOpen(open) {
     menu.classList.toggle('is-open', open);
     button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+    button.setAttribute('aria-label', document.documentElement.lang === 'en' ? (open ? 'Close menu' : 'Open menu') : (open ? 'Menüyü kapat' : 'Menüyü aç'));
   }
   button.addEventListener('click', () => setOpen(!menu.classList.contains('is-open')));
   menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
