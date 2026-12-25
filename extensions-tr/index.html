@@ -12,6 +12,9 @@
 <link rel="icon" href="/images/temel-favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/service-pages.css"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/content-pages.css"><link rel="stylesheet" href="/en/extensions/style.css">
 <script src="/navigation.js" defer></script>
+<script src="/translations.js" defer></script>
+<script src="/measurement-config.js" defer></script>
+<script src="/measurement.js" defer></script>
 </head>
 <body><header>
   <div class="wrap nav">
@@ -56,8 +59,25 @@
     <div class="foot-bottom">
       <span>© 2026 Temel Technology. Tüm hakları saklıdır.</span>
       <span>Yazılım · Tasarım · Dijital reklam</span>
+      <button class="measurement-open" type="button" data-measurement-open>Ölçüm tercihleri</button>
     </div>
   </div>
 </footer>
+<dialog class="measurement-dialog" id="measurement-dialog" aria-labelledby="measurement-title">
+<h2 id="measurement-title">Ziyaret ölçümü tercihiniz</h2>
+<p>İzin verirseniz hangi sayfaların ilgi gördüğünü ve iletişim adımlarının kullanımını Google Analytics ile ölçebiliriz. Bu isteğe bağlıdır; seçiminizi buradan değiştirebilirsiniz.</p>
+<p>Formdaki adınız, e-posta adresiniz, telefonunuz ve proje açıklamanız ölçüm olaylarına eklenmez. WhatsApp veya telefon tıklaması, tamamlanmış bir proje talebi olarak sayılmaz.</p>
+<p id="measurement-status" role="status">
+</p>
+<div class="detail-actions">
+<button type="button" id="measurement-allow" class="btn btn-primary">Ölçüme izin ver</button>
+<button type="button" id="measurement-deny" class="btn btn-ghost">Ölçümü kapat</button>
+<button type="button" id="measurement-close" class="btn btn-ghost">Kapat</button>
+</div>
+</dialog>
+<aside class="measurement-banner" id="measurement-banner" hidden>
+<p>İsteğe bağlı ziyaret ölçümü için tercihinizi seçebilirsiniz.</p>
+<button type="button" class="btn btn-ghost">Tercihleri aç</button>
+</aside>
 </body>
 </html>

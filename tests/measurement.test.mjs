@@ -77,3 +77,43 @@ test('form interactions without consent never send funnel events',()=>{
   assert.equal(calls.length,0);
   assert.equal(scripts.length,0);
 });
+
+test('static extension pages support localised consent without the language router',()=>{
+  for (const language of ['tr','en']) {
+    const {context,scripts,calls}=setup('G-TEST123',null);
+    const nodes=new Map();
+    for (const id of ['measurement-dialog','measurement-status','measurement-allow','measurement-deny','measurement-close','measurement-banner','measurement-open','banner-open']) {
+      nodes.set(id,{
+        hidden:false,
+        handlers:{},
+        addEventListener(name,callback){this.handlers[name]=callback;},
+        setAttribute(){},
+        showModal(){this.open=true;},
+        close(){this.open=false;}
+      });
+    }
+    nodes.get('measurement-banner').querySelector=()=>nodes.get('banner-open');
+    context.document.documentElement.lang=language;
+    context.document.cookie='';
+    context.document.getElementById=id=>nodes.get(id);
+    context.document.querySelector=selector=>selector.includes('canonical')
+      ? {href:`https://temeltechnology.com/${language==='en'?'en/':''}extensions/`}
+      : nodes.get('measurement-open');
+    context.localStorage.setItem=()=>{};
+    vm.runInNewContext(fs.readFileSync(new URL('../translations.js',import.meta.url),'utf8'),context);
+    vm.runInNewContext(source,context);
+
+    const status=nodes.get('measurement-status');
+    assert.equal(status.textContent,language==='en'?'Optional visit measurement is disabled.':'İsteğe bağlı ziyaret ölçümü kapalı.');
+    assert.equal(scripts.length,0);
+    nodes.get('measurement-open').handlers.click();
+    assert.equal(nodes.get('measurement-dialog').open,true);
+    nodes.get('measurement-allow').handlers.click();
+    assert.equal(scripts.length,1);
+    assert.equal(calls.filter(call=>call[0]==='event'&&call[1]==='page_view').length,1);
+    assert.equal(status.textContent,language==='en'?'Optional visit measurement is enabled.':'İsteğe bağlı ziyaret ölçümü açık.');
+    nodes.get('measurement-deny').handlers.click();
+    assert.equal(context.window['ga-disable-G-TEST123'],true);
+    assert.equal(status.textContent,language==='en'?'Optional visit measurement is disabled.':'İsteğe bağlı ziyaret ölçümü kapalı.');
+  }
+});

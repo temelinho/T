@@ -60,7 +60,12 @@
   document.addEventListener('languagechange',() => track('page_view'));
   const dialog = document.getElementById('measurement-dialog');
   if (dialog) {
-    const t = text => window.siteI18n.t(text);
+    const t = text => {
+      if (window.siteI18n) return window.siteI18n.t(text);
+      return document.documentElement.lang === 'en'
+        ? window.siteTranslations?.[text] ?? text
+        : text;
+    };
     const status = document.getElementById('measurement-status');
     status.setAttribute('data-no-translate','');
     function render() {
