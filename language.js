@@ -9,8 +9,9 @@
   const excluded = 'script, style, textarea, input, [data-no-translate]';
   const storageKey = 'tt_language';
   const requested = new URLSearchParams(location.search).get('lang');
+  const siteBase = document.documentElement.dataset.siteBase || '';
   // The URL determines the language; stored preferences never hide a locale from crawlers.
-  let language = ['tr', 'en'].includes(requested) ? requested : location.pathname.startsWith('/en/') ? 'en' : 'tr';
+  let language = ['tr', 'en'].includes(requested) ? requested : location.pathname.startsWith(siteBase + '/en/') ? 'en' : 'tr';
   if (['tr', 'en'].includes(requested)) {
     try { localStorage.setItem(storageKey, language); } catch (_) { /* Optional preference. */ }
   }
@@ -27,8 +28,9 @@
 
   function localisedUrl(value, target = language) {
     const url = new URL(value, location.href);
-    const base = url.pathname.replace(/^\/en(?=\/)/, '').replace(/\/index\.html$/, '/');
-    url.pathname = (target === 'en' ? '/en' : '') + base;
+    const prefix = siteBase && url.origin === location.origin && url.pathname.startsWith(siteBase + '/') ? siteBase : '';
+    const base = url.pathname.slice(prefix.length).replace(/^\/en(?=\/)/, '').replace(/\/index\.html$/, '/');
+    url.pathname = prefix + (target === 'en' ? '/en' : '') + base;
     url.searchParams.delete('lang');
     return url;
   }
@@ -105,7 +107,7 @@
     });
     const canonical = localisedUrl(location.href);
     canonical.search = ''; canonical.hash = '';
-    const publicUrl = 'https://temeltechnology.com' + canonical.pathname;
+    const publicUrl = 'https://temeltechnology.com' + canonical.pathname.slice(siteBase.length);
     document.querySelector('link[rel="canonical"]').href = publicUrl;
     const ogUrl = document.querySelector('meta[property="og:url"]');
     if (ogUrl) ogUrl.content = publicUrl;
@@ -138,7 +140,7 @@
     });
   });
   window.addEventListener('popstate', () => {
-    language = location.pathname.startsWith('/en/') ? 'en' : 'tr';
+    language = location.pathname.startsWith(siteBase + '/en/') ? 'en' : 'tr';
     apply();
     document.dispatchEvent(new Event('languagechange'));
   });

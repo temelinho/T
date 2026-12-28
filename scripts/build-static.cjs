@@ -2,6 +2,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname,'..');
 const output = path.join(root,'public');
+const basePath = process.env.PAGES_BASE_PATH || '';
+if (basePath && !/^\/[\w.-]+(?:\/[\w.-]+)*$/.test(basePath)) throw new Error('Invalid Pages base path');
 const entryFiles = ['index.html','teklif-formu.html','web-tasarim.html','mobil-uygulama.html','dijital-reklam.html','hero.css','hero.js','theme.css','portfolio.css','portfolio.js','micro-slats.css','micro-slats.js','navigation.js','experience.css','experience.js','welcome-modal.css','welcome-modal.js','service-pages.css','mail-delivery.js','teklif-formu.js','sitemap.xml','robots.txt','kurumsal-teknoloji-hero-bg-v4.webp'];
 entryFiles.push(...fs.readdirSync(root).filter(file => file.endsWith('.html') && !entryFiles.includes(file)));
 entryFiles.push('content-pages.css','order-demo.js','measurement-config.js','measurement.js');
@@ -33,4 +35,16 @@ require('./localize-static.cjs').generateEnglish(root, output, pages);
 // Extension pages are ready-made per language (privacy policies in English only) and copied as they are.
 fs.cpSync(path.join(root,'extensions-tr'),path.join(output,'extensions'),{recursive:true});
 fs.cpSync(path.join(root,'extensions'),path.join(output,'en/extensions'),{recursive:true});
+if (basePath) {
+  for (const relative of fs.readdirSync(output, {recursive:true}).filter(file => file.endsWith('.html'))) {
+    const file = path.join(output,relative);
+    const html = fs.readFileSync(file,'utf8')
+      .replace(/<html\b/i, `<html data-site-base="${basePath}"`)
+      .replace(/(<a\b[^>]*?\shref=["'])https:\/\/temeltechnology\.com(?=\/)/gi, '$1')
+      .replace(/(\s(?:href|src|poster)=["'])\/(?!\/)/gi, `$1${basePath}/`)
+      .replace(/(\ssrcset=["'])([^"']+)/gi, (_, attribute, candidates) =>
+        attribute + candidates.replace(/(^|,\s*)\/(?!\/)/g, `$1${basePath}/`));
+    fs.writeFileSync(file,html);
+  }
+}
 console.log(`Static site built: ${files.size} files plus ${pages.length} English pages. Server code and secrets are excluded.`);
